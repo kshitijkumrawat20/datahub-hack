@@ -1,0 +1,100 @@
+version: 2
+
+sources:
+  - name: showcase_ecommerce
+    # The incident report indicates an inability to find 'showcase-ecommerce' datasets.
+    # We are generating a *preventive* dbt source configuration based on the implied domain
+    # and common e-commerce data structures, assuming the raw data would reside in a 'raw_ecommerce' schema.
+    schema: raw_ecommerce 
+    description: "Raw data from the showcase e-commerce platform, capturing core business entities like orders, customers, and products. This source is critical for downstream analytics."
+
+    # Strict freshness checks to ensure data is updated regularly.
+    # An incident would be warned if data is older than 12 hours, and error if older than 24 hours.
+    freshness:
+      warn_after: { count: 12, period: hour }
+      error_after: { count: 24, period: hour }
+
+    tables:
+      - name: orders
+        description: "Contains individual order records placed by customers. This table is fundamental for sales analysis."
+        # The primary timestamp field used for freshness checks.
+        loaded_at_field: order_timestamp 
+        columns:
+          - name: order_id
+            description: "Unique identifier for each order."
+            tests:
+              - not_null
+              - unique
+          - name: customer_id
+            description: "Foreign key linking to the customers table. Identifies the customer who placed the order."
+            tests:
+              - not_null
+          - name: order_timestamp
+            description: "Timestamp indicating when the order was placed. Crucial for time-series analysis."
+            tests:
+              - not_null
+          - name: status
+            description: "Current status of the order (e.g., pending, completed, cancelled). Essential for order fulfillment tracking."
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['pending', 'completed', 'shipped', 'cancelled', 'refunded']
+          - name: total_amount
+            description: "The total monetary value of the order, including taxes and shipping."
+            tests:
+              - not_null
+
+      - name: customers
+        description: "Details of registered customers. Used for segmentation and understanding customer behavior."
+        # The primary timestamp field for customer registration.
+        loaded_at_field: registered_at
+        columns:
+          - name: customer_id
+            description: "Unique identifier for each customer."
+            tests:
+              - not_null
+              - unique
+          - name: email
+            description: "Customer's email address, serving as a unique contact point and often login ID."
+            tests:
+              - not_null
+              - unique
+          - name: first_name
+            description: "Customer's first name."
+            tests:
+              - not_null
+          - name: last_name
+            description: "Customer's last name."
+            tests:
+              - not_null
+          - name: registered_at
+            description: "Timestamp when the customer account was created."
+            tests:
+              - not_null
+
+      - name: products
+        description: "Catalog of products available for sale. Provides details about items in orders."
+        # The primary timestamp field for product creation/addition to catalog.
+        loaded_at_field: created_at
+        columns:
+          - name: product_id
+            description: "Unique identifier for each product."
+            tests:
+              - not_null
+              - unique
+          - name: product_name
+            description: "Name of the product."
+            tests:
+              - not_null
+          - name: category
+            description: "Category the product belongs to (e.g., electronics, apparel). Used for product classification."
+            tests:
+              - not_null
+          - name: price
+            description: "Selling price of the product."
+            tests:
+              - not_null
+          - name: created_at
+            description: "Timestamp when the product record was first created or added to the catalog."
+            tests:
+              - not_null

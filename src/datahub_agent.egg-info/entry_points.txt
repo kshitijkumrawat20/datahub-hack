@@ -1,0 +1,2 @@
+[console_scripts]
+datahub-copilot = datahub_agent.cli:main
