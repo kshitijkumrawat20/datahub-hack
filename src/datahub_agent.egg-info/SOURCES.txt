@@ -3,6 +3,7 @@ README.md
 pyproject.toml
 src/datahub_agent/__init__.py
 src/datahub_agent/agent.py
+src/datahub_agent/api.py
 src/datahub_agent/cli.py
 src/datahub_agent/fix_generator.py
 src/datahub_agent/mcp_bridge.py

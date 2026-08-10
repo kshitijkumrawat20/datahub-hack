@@ -7,11 +7,14 @@ Description-Content-Type: text/markdown
 License-File: LICENSE
 Requires-Dist: acryl-datahub>=1.7.0
 Requires-Dist: anthropic>=0.121.0
+Requires-Dist: fastapi>=0.141.1
 Requires-Dist: google-genai>=2.17.0
 Requires-Dist: mcp>=2.0.0
+Requires-Dist: prompt-toolkit>=3.0.53
 Requires-Dist: pydantic>=2.13.4
 Requires-Dist: python-dotenv>=1.2.2
 Requires-Dist: rich>=15.0.0
+Requires-Dist: uvicorn>=0.52.1
 Dynamic: license-file
 
 # DataHub Incident Copilot
@@ -38,8 +41,8 @@ Data pipelines break silently: a table goes stale, a column is renamed upstream,
 
 ## 🛠️ Tech Stack & Prerequisites
 
+- **AI Model Provider**: **Google Gemini API** (`google-genai` SDK with `gemini-2.5-flash`) or Anthropic Claude API (`anthropic` SDK)
 - **Package & Environment Manager**: [Astral `uv`](https://astral.sh/uv) (exclusively used for all dependency and tool execution)
-- **Agent Orchestration**: Anthropic Python SDK (`anthropic`) with native tool-use loop
 - **Metadata Integration**: DataHub MCP Server (`mcp-server-datahub`) over `stdio` launched via `uvx`
 - **DataHub Backend**: Self-hosted local DataHub instance (`datahub docker quickstart`)
 
@@ -59,19 +62,19 @@ uv --version
 docker ps
 ```
 
-### 2. Launch Local DataHub Instance & Load Sample Datapack
+### 2. Launch Local DataHub Instance & Load Sample DataPack
 
 ```bash
 # Start DataHub local backend (GMS on localhost:8080, UI on localhost:9002)
-uvx acryl-datahub docker quickstart
+uv run datahub docker quickstart
 
-# Load the nyc-taxi sample pipeline (includes planted freshness issues)
-uvx acryl-datahub datapack load nyc-taxi
+# Load the showcase-ecommerce sample pipeline
+uv run datahub datapack load showcase-ecommerce
 ```
 
 ### 3. Environment Configuration
 
-Copy `.env.example` to `.env` and set your `ANTHROPIC_API_KEY`:
+Copy `.env.example` to `.env` and set your `GEMINI_API_KEY`:
 
 ```bash
 cp .env.example .env
@@ -79,7 +82,7 @@ cp .env.example .env
 
 Edit `.env`:
 ```ini
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
+GEMINI_API_KEY=your_gemini_api_key_here
 DATAHUB_GMS_URL=http://localhost:8080
 TOOLS_IS_MUTATION_ENABLED=true
 SAVE_DOCUMENT_TOOL_ENABLED=true
@@ -87,11 +90,10 @@ SAVE_DOCUMENT_TOOL_ENABLED=true
 
 ### 4. Install Dependencies
 
-Initialize and sync project dependencies using `uv`:
+Sync project dependencies using `uv`:
 
 ```bash
 uv sync
-uv pip install -e .
 ```
 
 ---
@@ -108,14 +110,14 @@ uv run datahub-copilot test-mcp
 
 ### Run Autonomous Incident Diagnosis
 
-Diagnose a broken pipeline in the `nyc-taxi` datapack:
+Diagnose a broken pipeline in DataHub:
 
 ```bash
-uv run datahub-copilot diagnose "Investigate stale table in nyc-taxi pipeline"
+uv run datahub-copilot diagnose "Investigate stale dataset or pipeline issue in showcase-ecommerce"
 ```
 
 The agent will:
-- Walk upstream lineage to find `nyc-taxi.raw.yellow_trips`
+- Walk upstream lineage to find broken tables
 - Tag the broken dataset in DataHub
 - Update its description with incident details
 - Save an Incident Report document under DataHub Shared Documents
@@ -126,7 +128,7 @@ The agent will:
 Sweep an entire domain/topic for unhandled freshness issues:
 
 ```bash
-uv run datahub-copilot watch --query "taxi"
+uv run datahub-copilot watch --query "ecommerce"
 ```
 
 ---
@@ -144,7 +146,7 @@ datahub-incident-copilot/
 │   └── datahub_agent/
 │       ├── __init__.py
 │       ├── mcp_bridge.py     # DataHub MCP stdio bridge & tool conversion
-│       ├── agent.py          # Anthropic tool-use loop & incident playbook
+│       ├── agent.py          # Dual Gemini / Claude tool-use incident agent
 │       ├── fix_generator.py  # dbt source freshness generator
 │       └── cli.py            # CLI commands (diagnose, test-mcp, watch)
 └── examples/

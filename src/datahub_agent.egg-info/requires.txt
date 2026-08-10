@@ -1,7 +1,10 @@
 acryl-datahub>=1.7.0
 anthropic>=0.121.0
+fastapi>=0.141.1
 google-genai>=2.17.0
 mcp>=2.0.0
+prompt-toolkit>=3.0.53
 pydantic>=2.13.4
 python-dotenv>=1.2.2
 rich>=15.0.0
+uvicorn>=0.52.1
